@@ -1,0 +1,1952 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly.
+}
+
+class Elementor_360_Sphere_Image_Viewer_Widget extends \Elementor\Widget_Base {
+
+    public function get_name() {
+        return '360_sphere_image_viewer';
+    }
+
+    public function get_title() {
+        return __( '360 Sphere Image Viewer', 'elementor' );
+    }
+
+    public function get_icon() {
+        return 'fa fa-globe';
+    }
+
+    public function get_categories() {
+        return [ 'general' ];
+    }
+
+    protected function register_controls() {
+        // Main Image Queue
+        $this->start_controls_section(
+            'main_queue_section',
+            [
+                'label' => __( 'Main Image Queue', 'elementor' ),
+                'tab' => \Elementor\Controls_Manager::TAB_CONTENT,
+            ]
+        );
+
+        $this->add_control(
+            'main_images',
+            [
+                'label' => __( 'Select Images for Main Queue', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::GALLERY,
+                'default' => [],
+            ]
+        );
+
+        $this->end_controls_section();
+
+        // Top Array Queue Section
+        $this->start_controls_section(
+            'top_array_queue_section',
+            [
+                'label' => __( 'Top Array Queue', 'elementor' ),
+                'tab' => \Elementor\Controls_Manager::TAB_CONTENT,
+            ]
+        );
+
+        $top_repeater = new \Elementor\Repeater();
+
+        // Add a Title Control for each Top Repeater Item
+        $top_repeater->add_control(
+            'array_title',
+            [
+                'label' => __( 'Array Title', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::TEXT,
+                'default' => __( 'Top Array', 'elementor' ),
+            ]
+        );
+
+        // Add an Array # field for each repeater item (read-only)
+        $top_repeater->add_control(
+            'array_index',
+            [
+                'label' => __( 'Array #', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::NUMBER,
+                'default' => 1,
+                'min' => 1,
+                'max' => 999,
+                'description' => __( 'This is automatically generated', 'elementor' ),
+                'readonly' => true,
+            ]
+        );
+
+        // Add Image Array for Top Queue
+        $top_repeater->add_control(
+            'top_images',
+            [
+                'label' => __( 'Select Images for Top Queue', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::GALLERY,
+                'default' => [],
+            ]
+        );
+
+        // Repeater field to allow multiple arrays for top
+        $this->add_control(
+            'top_image_arrays',
+            [
+                'label' => __( 'Top Image Arrays', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::REPEATER,
+                'fields' => $top_repeater->get_controls(),
+                'default' => [],
+                'title_field' => '{{{ array_title }}}',
+                'prevent_empty' => false,
+            ]
+        );
+
+        $this->end_controls_section();
+
+        // Bottom Array Queue Section
+        $this->start_controls_section(
+            'bottom_array_queue_section',
+            [
+                'label' => __( 'Bottom Array Queue', 'elementor' ),
+                'tab' => \Elementor\Controls_Manager::TAB_CONTENT,
+            ]
+        );
+
+        $bottom_repeater = new \Elementor\Repeater();
+
+        // Add a Title Control for each Bottom Repeater Item
+        $bottom_repeater->add_control(
+            'array_title',
+            [
+                'label' => __( 'Array Title', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::TEXT,
+                'default' => __( 'Bottom Array', 'elementor' ),
+            ]
+        );
+
+        // Add an Array # field for each repeater item (read-only)
+        $bottom_repeater->add_control(
+            'array_index',
+            [
+                'label' => __( 'Array #', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::NUMBER,
+                'default' => 1,
+                'min' => 1,
+                'max' => 999,
+                'description' => __( 'This is automatically generated', 'elementor' ),
+                'readonly' => true,
+            ]
+        );
+
+        // Add Image Array for Bottom Queue
+        $bottom_repeater->add_control(
+            'bottom_images',
+            [
+                'label' => __( 'Select Images for Bottom Queue', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::GALLERY,
+                'default' => [],
+            ]
+        );
+
+        // Repeater field to allow multiple arrays for bottom
+        $this->add_control(
+            'bottom_image_arrays',
+            [
+                'label' => __( 'Bottom Image Arrays', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::REPEATER,
+                'fields' => $bottom_repeater->get_controls(),
+                'default' => [],
+                'title_field' => '{{{ array_title }}}',
+                'prevent_empty' => false,
+            ]
+        );
+
+        $this->end_controls_section();
+
+        // Viewer Settings (Functional Controls)
+        $this->start_controls_section(
+            'settings_section',
+            [
+                'label' => __( 'Viewer Settings', 'elementor' ),
+                'tab' => \Elementor\Controls_Manager::TAB_CONTENT,
+            ]
+        );
+
+        // Autoplay Speed (ms)
+        $this->add_control(
+            'autoplay_speed',
+            [
+                'label' => __( 'Autoplay Speed (ms)', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'default' => [
+                    'size' => 300,
+                    'unit' => 'ms',
+                ],
+                'size_units' => [ 'ms' ],
+                'range' => [
+                    'ms' => [
+                        'min' => 500,
+                        'max' => 10000,
+                    ],
+                ],
+            ]
+        );
+
+        // **New Control: Resume Autoplay Speed (ms)**
+        $this->add_control(
+            'resume_autoplay_speed',
+            [
+                'label' => __( 'Resume Autoplay Speed (ms)', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'default' => [
+                    'size' => 5000, // Default to 5000 ms (5 seconds)
+                    'unit' => 'ms',
+                ],
+                'size_units' => [ 'ms' ],
+                'range' => [
+                    'ms' => [
+                        'min' => 1000,
+                        'max' => 30000,
+                    ],
+                ],
+                'description' => __( 'Time after which autoplay resumes after user interaction.', 'elementor' ),
+            ]
+        );
+
+        // Responsive Slide Image Resolution Option (only desktop)
+        $this->add_control(
+            'slide_image_resolution',
+            [
+                'label' => __( 'Slide Image Resolution', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SELECT,
+                'options' => [
+                    '1024' => '1024 px',
+                    '800'  => '800 px',
+                    '600'  => '600 px',
+                    '400'  => '400 px',
+                    '200'  => '200 px',
+                ],
+                'default' => '1024',
+            ]
+        );
+
+        // Drag Horizontal Speed
+        $this->add_control(
+            'drag_horizontal_speed',
+            [
+                'label' => __( 'Drag Horizontal Speed', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'default' => [
+                    'size' => 20,
+                    'unit' => 'px',
+                ],
+                'size_units' => [ 'px', 'em', '%' ],
+                'range' => [
+                    'px' => [
+                        'min' => 5,
+                        'max' => 200,
+                    ],
+                    'em' => [
+                        'min' => 0.5,
+                        'max' => 10,
+                    ],
+                    '%' => [
+                        'min' => 1,
+                        'max' => 100,
+                    ],
+                ],
+            ]
+        );
+
+        // Drag Vertical Speed
+        $this->add_control(
+            'drag_vertical_speed',
+            [
+                'label' => __( 'Drag Vertical Speed', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'default' => [
+                    'size' => 20,
+                    'unit' => 'px',
+                ],
+                'size_units' => [ 'px', 'em', '%' ],
+                'range' => [
+                    'px' => [
+                        'min' => 5,
+                        'max' => 200,
+                    ],
+                    'em' => [
+                        'min' => 0.5,
+                        'max' => 10,
+                    ],
+                    '%' => [
+                        'min' => 1,
+                        'max' => 100,
+                    ],
+                ],
+            ]
+        );
+
+        // Add responsive control for sliding width
+        $this->add_responsive_control(
+            'sliding_width',
+            [
+                'label' => __( 'Sliding Width', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'default' => [
+                    'size' => 100,
+                    'unit' => '%',
+                ],
+                'size_units' => [ '%', 'em', 'px' ],
+                'range' => [
+                    '%' => [
+                        'min' => 1,
+                        'max' => 100,
+                    ],
+                    'em' => [
+                        'min' => 1,
+                        'max' => 10,
+                    ],
+                    'px' => [
+                        'min' => 100,
+                        'max' => 2000,
+                    ],
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} #sphere-image-viewer img' => 'width: {{SIZE}}{{UNIT}};',
+                ],
+            ]
+        );
+
+        // **New Control: Reverse Vertical Drag Direction**
+        $this->add_control(
+            'reverse_vertical_drag_direction',
+            [
+                'label' => __( 'Reverse Vertical Drag Direction', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'no',
+            ]
+        );
+
+        // **New Control: Reverse Horizontal Drag Direction**
+        $this->add_control(
+            'reverse_horizontal_drag_direction',
+            [
+                'label' => __( 'Reverse Horizontal Drag Direction', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'no',
+            ]
+        );
+
+        // **New Control: Sliding Height (Responsive)**
+        $this->add_responsive_control(
+            'viewer_height',
+            [
+                'label' => __( 'Sliding Height', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'size_units' => [ 'px', 'em', '%' ],
+                'default' => [
+                    'size' => 500,
+                    'unit' => 'px',
+                ],
+                'range' => [
+                    'px' => [
+                        'min' => 100,
+                        'max' => 2000,
+                    ],
+                    'em' => [
+                        'min' => 5,
+                        'max' => 100,
+                    ],
+                    '%' => [
+                        'min' => 10,
+                        'max' => 100,
+                    ],
+                ],
+                'description' => __( 'Set the height of the image viewer.', 'elementor' ),
+            ]
+        );
+
+        // **New Control: Microscope Mode**
+        $this->add_control(
+            'microscope_mode',
+            [
+                'label' => __( 'Microscope Mode', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'no',
+            ]
+        );
+
+        // Cyclic Vertical Images option
+        $this->add_control(
+            'cyclic_vertical_images',
+            [
+                'label' => __( 'Cyclic Vertical Images', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        // Mouse Drag Option
+        $this->add_control(
+            'mouse_drag',
+            [
+                'label' => __( 'Mouse Drag', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        // Touch Screen Drag Option
+        $this->add_control(
+            'touch_drag',
+            [
+                'label' => __( 'Touch Screen Drag', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        // **New Control: Full Screen Option**
+        $this->add_control(
+            'full_screen',
+            [
+                'label' => __( 'Full Screen', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'label_on' => __( 'On', 'elementor' ),
+                'label_off' => __( 'Off', 'elementor' ),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        // **New Control: Full Screen Image Width**
+        $this->add_control(
+            'full_screen_image_width',
+            [
+                'label' => __( 'Full Screen Image Width', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'size_units' => [ 'px', 'em', '%' ], // Added '%' unit
+                'range' => [
+                    'px' => [
+                        'min' => 100,
+                        'max' => 3000,
+                    ],
+                    'em' => [
+                        'min' => 10,
+                        'max' => 300,
+                    ],
+                    '%' => [ // Added range for percentage
+                        'min' => 10,
+                        'max' => 100,
+                    ],
+                ],
+                // Removed default to allow it to be empty
+                'description' => __( 'Set the width of the image in fullscreen mode. Height scales proportionally. Leave empty to use 100% of the screen width.', 'elementor' ),
+            ]
+        );
+        $this->end_controls_section();
+
+        // ==========================
+        // New Styles Section
+        // ==========================
+        $this->start_controls_section(
+            'styles_section',
+            [
+                'label' => __( 'Styles', 'elementor' ),
+                'tab' => \Elementor\Controls_Manager::TAB_STYLE,
+            ]
+        );
+
+        // **New Control: 360 View Icon**
+        $this->add_control(
+            'view_icon',
+            [
+                'label' => __( '360 View Icon', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::MEDIA,
+                'default' => [
+                    'url' => plugin_dir_url( __FILE__ ) . 'images/360deg.png',
+                ],
+            ]
+        );
+
+        // **New Control: Icon Background**
+        $this->add_control(
+            'icon_background',
+            [
+                'label' => __( 'Icon Background', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '#aaa',
+                'selectors' => [
+                    '{{WRAPPER}} .vector-overlay' => 'background-color: {{VALUE}};',
+                ],
+            ]
+        );
+
+        // **New Control: Border**
+        $this->add_group_control(
+            \Elementor\Group_Control_Border::get_type(),
+            [
+                'name' => 'icon_border',
+                'label' => __( 'Border', 'elementor' ),
+                'selector' => '{{WRAPPER}} .vector-overlay',
+            ]
+        );
+
+        // **New Control: Border Radius**
+        $this->add_responsive_control(
+            'icon_border_radius',
+            [
+                'label' => __( 'Border Radius', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::DIMENSIONS,
+                'size_units' => [ 'px', '%' ],
+                'default' => [
+                    'top' => '6',
+                    'right' => '6',
+                    'bottom' => '6',
+                    'left' => '6',
+                    'unit' => 'px',
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} .vector-overlay' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                ],
+            ]
+        );
+
+        // **New Control: Icon Opacity**
+        $this->add_control(
+            'icon_opacity',
+            [
+                'label' => __( 'Icon Opacity (%)', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'size_units' => [ '%' ],
+                'range' => [
+                    '%' => [
+                        'min' => 0,
+                        'max' => 100,
+                    ],
+                ],
+                'default' => [
+                    'unit' => '%',
+                    'size' => 60, // Default opacity is 60%
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} .vector-overlay' => 'opacity: {{SIZE}}%;',
+                ],
+            ]
+        );
+
+        // **New Control: Microscope Background**
+        $this->add_control(
+            'microscope_background',
+            [
+                'label' => __( 'Microscope Background', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '#111111',
+            ]
+        );
+
+        // Progress Color
+        $this->add_control(
+            'progress_color',
+            [
+                'label' => __( 'Progress Color', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '#00ff00',
+            ]
+        );
+
+        // Progress Background Color
+        $this->add_control(
+            'progress_background_color',
+            [
+                'label' => __( 'Progress Background Color', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '#e6e6e6',
+            ]
+        );
+
+        // **New Control: Process Pan Background**
+        $this->add_control(
+            'process_pan_background',
+            [
+                'label' => __( 'Process Pan Background', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '#ffffff',
+            ]
+        );
+
+        // **New Control: Loading Word Color**
+        $this->add_control(
+            'loading_word_color',
+            [
+                'label' => __( 'Loading Word Color', 'elementor' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '#000000',
+            ]
+        );
+
+
+        $this->end_controls_section();
+    }
+
+    protected function render() {
+        $settings = $this->get_settings_for_display();
+
+        // Prepare the images
+        $main_images = $settings['main_images'];
+        $top_image_arrays = $settings['top_image_arrays'];
+        $bottom_image_arrays = $settings['bottom_image_arrays'];
+        $microscope_mode = $settings['microscope_mode'] === 'yes' ? true : false;
+
+        $autoplay_speed = isset($settings['autoplay_speed']['size']) ? $settings['autoplay_speed']['size'] : 300;
+        $resume_autoplay_speed = isset($settings['resume_autoplay_speed']['size']) ? $settings['resume_autoplay_speed']['size'] : 5000; // New
+        $cyclic_vertical_images = $settings['cyclic_vertical_images'] === 'yes' ? true : false;
+        $drag_horizontal_speed = isset($settings['drag_horizontal_speed']['size']) ? $settings['drag_horizontal_speed']['size'] : 20;
+        $drag_horizontal_unit = isset($settings['drag_horizontal_speed']['unit']) ? $settings['drag_horizontal_speed']['unit'] : 'px';
+        $drag_vertical_speed = isset($settings['drag_vertical_speed']['size']) ? $settings['drag_vertical_speed']['size'] : 20;
+        $drag_vertical_unit = isset($settings['drag_vertical_speed']['unit']) ? $settings['drag_vertical_speed']['unit'] : 'px';
+        // Process bar settings
+        $progress_color = !empty($settings['progress_color']) ? $settings['progress_color'] : '#00ff00';
+        $progress_background_color = !empty($settings['progress_background_color']) ? $settings['progress_background_color'] : '#e6e6e6';
+        // Retrieve the Microscope Background color setting
+        $microscope_background = $settings['microscope_background'];
+        // Retrieve the 360 View Icon setting
+        $view_icon = $settings['view_icon'];
+        $icon_url = isset( $view_icon['url'] ) ? $view_icon['url'] : plugin_dir_url( __FILE__ ) . 'images/360deg.png';
+
+        $mouse_drag = $settings['mouse_drag'] === 'yes' ? true : false;
+        $touch_drag = $settings['touch_drag'] === 'yes' ? true : false;
+
+        // Get slide image resolution (only desktop)
+        $slide_image_resolution = $settings['slide_image_resolution'];
+
+        // **Retrieve Sliding Height Setting**
+        $viewer_height = $settings['viewer_height'];
+        $viewer_height_size = isset( $viewer_height['size'] ) ? $viewer_height['size'] : '500';
+        $viewer_height_unit = isset( $viewer_height['unit'] ) ? $viewer_height['unit'] : 'px';
+
+        // **Retrieve Process Pan Background and Loading Word Color Settings**
+        $process_pan_background = !empty($settings['process_pan_background']) ? $settings['process_pan_background'] : '#ffffff';
+        $loading_word_color = !empty($settings['loading_word_color']) ? $settings['loading_word_color'] : '#000000';
+
+        // **Retrieve Full Screen Image Width Setting**
+        $full_screen_image_width = $settings['full_screen_image_width'];
+        $full_screen_image_width_size = isset( $full_screen_image_width['size'] ) ? $full_screen_image_width['size'] : '';
+        $full_screen_image_width_unit = isset( $full_screen_image_width['unit'] ) ? $full_screen_image_width['unit'] : '';
+
+        // **Retrieve Reverse Drag Direction Settings**
+        $reverse_vertical_drag_direction = $settings['reverse_vertical_drag_direction'] === 'yes' ? true : false;
+        $reverse_horizontal_drag_direction = $settings['reverse_horizontal_drag_direction'] === 'yes' ? true : false;
+
+        // Collect all image URLs (only desktop)
+        $all_images = [
+            'desktop' => [],
+            'original' => [], // Store original image resolutions here
+        ];
+
+        // Prepare image groups data for JavaScript
+        $image_groups = [
+            'desktop' => [
+                'main' => [],
+                'arrays' => [],
+            ],
+        ];
+
+        // Only handle desktop images
+        $device = 'desktop';
+        $resolution = $slide_image_resolution;
+
+        // Main images
+        foreach ($main_images as $img) {
+            $attachment_id = $img['id'];
+            $img_src = wp_get_attachment_image_src($attachment_id, [(int)$resolution, 0]);
+            $original_img_src = wp_get_attachment_image_src($attachment_id, 'full'); // Original size
+            if ($img_src) {
+                $image_groups[$device]['main'][] = [
+                    'src' => $img_src[0],
+                    'original_src' => $original_img_src[0],
+                ];
+                $all_images[$device][] = $img_src[0];
+                $all_images['original'][] = $original_img_src[0]; // Store original size
+            }
+        }
+
+        // Top images
+        foreach ($top_image_arrays as $array) {
+            $array_index = $array['array_index'];
+            if (!isset($image_groups[$device]['arrays'][$array_index])) {
+                $image_groups[$device]['arrays'][$array_index] = [
+                    'top' => [],
+                    'bottom' => [],
+                ];
+            }
+
+            foreach ($array['top_images'] as $img) {
+                $attachment_id = $img['id'];
+                $img_src = wp_get_attachment_image_src($attachment_id, [(int)$resolution, 0]);
+                $original_img_src = wp_get_attachment_image_src($attachment_id, 'full');
+                if ($img_src) {
+                    $image_groups[$device]['arrays'][$array_index]['top'][] = [
+                        'src' => $img_src[0],
+                        'original_src' => $original_img_src[0],
+                    ];
+                    $all_images[$device][] = $img_src[0];
+                    $all_images['original'][] = $original_img_src[0];
+                }
+            }
+        }
+
+        // Bottom images
+        foreach ($bottom_image_arrays as $array) {
+            $array_index = $array['array_index'];
+            if (!isset($image_groups[$device]['arrays'][$array_index])) {
+                $image_groups[$device]['arrays'][$array_index] = [
+                    'top' => [],
+                    'bottom' => [],
+                ];
+            }
+
+            foreach ($array['bottom_images'] as $img) {
+                $attachment_id = $img['id'];
+                $img_src = wp_get_attachment_image_src($attachment_id, [(int)$resolution, 0]);
+                $original_img_src = wp_get_attachment_image_src($attachment_id, 'full');
+                if ($img_src) {
+                    $image_groups[$device]['arrays'][$array_index]['bottom'][] = [
+                        'src' => $img_src[0],
+                        'original_src' => $original_img_src[0],
+                    ];
+                    $all_images[$device][] = $img_src[0];
+                    $all_images['original'][] = $original_img_src[0];
+                }
+            }
+        }
+
+        // Remove duplicates
+        $all_images[$device] = array_unique($all_images[$device]);
+        $all_images['original'] = array_unique($all_images['original']);
+
+        // Encode images for JavaScript
+        $all_images_json = json_encode($all_images);
+        $image_groups_json = json_encode($image_groups);
+
+        // **Retrieve Full Screen Setting**
+        $full_screen = $settings['full_screen'] === 'yes' ? true : false;
+
+        ?>
+        <!-- Image Viewer -->
+        <div id="sphere-image-viewer-<?php echo $this->get_id(); ?>" class="sphere-image-viewer" data-viewer-height-size="<?php echo esc_attr( $viewer_height_size ); ?>" data-viewer-height-unit="<?php echo esc_attr( $viewer_height_unit ); ?>" data-full-screen-image-width-size="<?php echo esc_attr( $full_screen_image_width_size ); ?>" data-full-screen-image-width-unit="<?php echo esc_attr( $full_screen_image_width_unit ); ?>" oncontextmenu="return false;">
+            <div id="windowed-viewer-<?php echo $this->get_id(); ?>" class="windowed-viewer">
+                <!-- Preloader with Circular Progress Bar (Regular Viewer) -->
+                <div id="preloader-<?php echo $this->get_id(); ?>" class="preloader">
+                    <div class="progress-circle">
+                        <div class="progress-value">0%</div>
+                    </div>
+                </div>
+
+                <!-- Canvas for rendering images -->
+                <canvas id="canvas-<?php echo $this->get_id(); ?>"></canvas>
+
+                <!-- Control Icons -->
+                <div class="control-icons" style="display: none;">
+                    <i class="fa fa-chevron-left" aria-hidden="true" id="prev-icon-<?php echo $this->get_id(); ?>"></i>
+                    <i class="fa fa-pause" aria-hidden="true" id="pause-icon-<?php echo $this->get_id(); ?>"></i>
+                    <i class="fa fa-play" aria-hidden="true" id="play-icon-<?php echo $this->get_id(); ?>" style="display:none;"></i>
+                    <!-- Microscope Icon (conditionally displayed) -->
+                    <?php if ( $microscope_mode ) : ?>
+                        <i class="fa fa-search-plus" aria-hidden="true" id="microscope-icon-<?php echo $this->get_id(); ?>"></i>
+                    <?php endif; ?>
+                    <i class="fa fa-chevron-right" aria-hidden="true" id="next-icon-<?php echo $this->get_id(); ?>"></i>
+                </div>
+
+                <!-- Extend Icon (conditionally displayed based on Full Screen setting) -->
+                <?php if ( $full_screen ) : ?>
+                    <div class="extend-icon" id="extend-icon-<?php echo $this->get_id(); ?>" style="display: none;">
+                        <i class="fa fa-expand" aria-hidden="true"></i>
+                    </div>
+                <?php endif; ?>
+                <!-- Vector Overlay -->
+                <div class="vector-overlay active" id="vector-overlay-<?php echo $this->get_id(); ?>" style="display: none;">
+                    <img src="<?php echo esc_url( $icon_url ); ?>" alt="360 Degree Symbol" />
+                </div>
+            </div>
+            <?php if ( $full_screen ) : ?>
+            <div id="fullscreen-viewer-<?php echo $this->get_id(); ?>" class="fullscreen-viewer pseudo-fullscreen" style="display:none;">
+                <!-- Preloader with Circular Progress Bar (Fullscreen Viewer) -->
+                <div id="preloader-fullscreen-<?php echo $this->get_id(); ?>" class="preloader">
+                    <div class="progress-circle">
+                        <div class="progress-value">0%</div>
+                    </div>
+                </div>
+
+                <!-- Canvas for rendering images -->
+                <canvas id="canvas-<?php echo $this->get_id(); ?>-fullscreen"></canvas>
+
+                <!-- Control Icons -->
+                <div class="control-icons-fullscreen" style="display: none;">
+                    <i class="fa fa-chevron-left" aria-hidden="true" id="prev-icon-fullscreen-<?php echo $this->get_id(); ?>"></i>
+                    <i class="fa fa-pause" aria-hidden="true" id="pause-icon-fullscreen-<?php echo $this->get_id(); ?>"></i>
+                    <i class="fa fa-play" aria-hidden="true" id="play-icon-fullscreen-<?php echo $this->get_id(); ?>" style="display:none;"></i>
+                    <i class="fa fa-chevron-right" aria-hidden="true" id="next-icon-fullscreen-<?php echo $this->get_id(); ?>"></i>
+                </div>
+                <!-- Shrink Icon -->
+                <div class="shrink-icon" id="shrink-icon-<?php echo $this->get_id(); ?>" style="display:none;">
+                    <i class="fa fa-compress" aria-hidden="true"></i>
+                </div>
+                <!-- Vector Overlay -->
+                <div class="vector-overlay active" id="vector-overlay-fullscreen-<?php echo $this->get_id(); ?>" style="display: none;">
+                    <img src="<?php echo esc_url( $icon_url ); ?>" alt="360 Degree Symbol" />
+                </div>
+            </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Include this style to hide the canvas until images are loaded and style the icons -->
+      
+        <style>
+            /* Disable touch-based scrolling on the canvas */
+            #sphere-image-viewer-<?php echo $this->get_id(); ?> canvas,
+            #fullscreen-viewer-<?php echo $this->get_id(); ?> canvas {
+                touch-action: none; /* Prevents default touch actions like scrolling */
+            }
+            /* Preloader Styles (Regular and Fullscreen Viewer) */
+            #sphere-image-viewer-<?php echo $this->get_id(); ?> .preloader,
+            #fullscreen-viewer-<?php echo $this->get_id(); ?> .preloader {
+                position: absolute;
+                top: 0;
+                left: 0;
+                z-index: 9999;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(255, 255, 255, 0.0); /* Transparent background */
+            }
+
+            /* Circular Progress Bar Styles */
+            .progress-circle {
+                position: relative;
+                width: 150px;
+                height: 150px;
+                border-radius: 50%;
+                background: conic-gradient(#00ff00 0deg, #e6e6e6 0deg 360deg);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .progress-circle::before {
+                content: '';
+                position: absolute;
+                width: 120px;
+                height: 120px;
+                background-color: <?php echo esc_attr( $process_pan_background ); ?>;
+                border-radius: 50%;
+            }
+
+            .progress-value {
+                position: absolute;
+                font-size: 30px;
+                font-weight: bold;
+                color: <?php echo esc_attr( $loading_word_color ); ?>;
+                font-family: Arial, sans-serif;
+            }
+
+            /* Main Viewer Styles */
+            #sphere-image-viewer-<?php echo $this->get_id(); ?> {
+                display: none; /* Hide until images are loaded */
+                position: relative;
+                width: 100%;
+                overflow: hidden;
+                background-color: transparent;
+                height: <?php echo esc_attr( $viewer_height_size ) . esc_attr( $viewer_height_unit ); ?>;
+            }
+
+            /* Preloader Styles (Regular Viewer) */
+            #sphere-image-viewer-<?php echo $this->get_id(); ?> .preloader {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 9999;
+                background: rgba(255, 255, 255, 0.0);
+                padding: 10px;
+                border-radius: 5px;
+                text-align: center;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Preloader Styles (Fullscreen Viewer) */
+            #fullscreen-viewer-<?php echo $this->get_id(); ?> .preloader {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 9999;
+                background: rgba(255, 255, 255, 0.0);
+                padding: 10px;
+                border-radius: 5px;
+                text-align: center;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* **Modified Canvas Styles: Removed width and height to prevent distortion** */
+            #canvas-<?php echo $this->get_id(); ?>,
+            #canvas-<?php echo $this->get_id(); ?>-fullscreen {
+                /* width: 100%; */
+                /* height: 100%; */
+                display: block;
+                visibility: hidden;
+                background-color: transparent;
+            }
+
+            /* **New CSS: Center the canvas in fullscreen mode using Flexbox** */
+            #fullscreen-viewer-<?php echo $this->get_id(); ?>,
+            .fullscreen-viewer,
+            .pseudo-fullscreen {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            /* End of New CSS */
+
+            /* Cursor Styles */
+            #sphere-image-viewer-<?php echo $this->get_id(); ?>.dragging {
+                cursor: grabbing;
+                cursor: -webkit-grabbing;
+            }
+
+            /* Disable Text Selection */
+            #sphere-image-viewer-<?php echo $this->get_id(); ?> {
+                -webkit-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+
+            #sphere-image-viewer-<?php echo $this->get_id(); ?> .visible {
+                visibility: visible;
+            }
+
+            /* Control Icons Styles */
+            .control-icons,
+            .control-icons-fullscreen {
+                position: absolute;
+                bottom: 10px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 99; /* Ensure icons are above the vector overlay */
+                display: flex;
+                align-items: center;
+                background-color: rgba(255, 255, 255, 0.2);
+                padding: 5px 10px;
+                border-radius: 30px;
+            }
+            .control-icons-fullscreen {
+                background: unset;
+            }
+
+            .control-icons i,
+            .control-icons-fullscreen i {
+                font-size: 20px;
+                color: #fff;
+                opacity: 0.6;
+                cursor: pointer;
+                margin: 0 10px;
+                pointer-events: auto; /* Ensure icons can receive pointer events */
+            }
+
+            .control-icons-fullscreen i {
+                font-size: 30px;
+            }
+
+            .control-icons i:hover,
+            .control-icons-fullscreen i:hover {
+                opacity: 0.8;
+            }
+
+            .pseudo-fullscreen .control-icons {
+                background-color: inherit;
+            }
+
+            .pseudo-fullscreen .control-icons i {
+                font-size: 30px;
+                line-height: inherit;
+            }
+
+            /* Extend and Shrink Icons */
+            .extend-icon, .shrink-icon {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                z-index: 100; /* Higher z-index to be above vector overlay and control icons */
+                cursor: pointer;
+                background-color: rgba(255, 255, 255, 0.2);
+                padding: 8px;
+                border-radius: 4px;
+                transition: opacity 0.3s ease;
+                line-height: 14px;
+                opacity: 0.6;
+                pointer-events: auto; /* Ensure they can receive pointer events */
+            }
+
+            .extend-icon:hover, .shrink-icon:hover {
+                opacity: 0.8;
+            }
+
+            .extend-icon i, .shrink-icon i {
+                font-size: 20px;
+                color: #fff;
+                opacity: 0.6;
+                line-height: 20px;
+            }
+
+            /* Fullscreen Styles */
+            .fullscreen {
+                position: fixed !important;
+                top: 0;
+                left: 0;
+                width: 100% !important;
+                height: 100% !important;
+                background: #000;
+                z-index: 9998;
+            }
+
+            /* Fullscreen Icon Visibility */
+            .fullscreen .extend-icon {
+                display: none;
+            }
+
+            .fullscreen .shrink-icon {
+                display: block !important;
+            }
+
+            /* Vector Overlay Styles */
+            .vector-overlay,
+            .vector-overlay-fullscreen {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 98;
+                pointer-events: none;
+                width: 80px;
+                padding: 10px;
+            }
+
+            .vector-overlay img,
+            .vector-overlay-fullscreen img {
+                width: 100px;
+                height: auto;
+            }
+
+            /* Vector Overlay Active State */
+            .vector-overlay.active,
+            .vector-overlay-fullscreen.active {
+                pointer-events: auto; /* Enable clicking */
+                cursor: pointer; /* Change cursor to indicate interactivity */
+            }
+
+            .vector-overlay.active img,
+            .vector-overlay-fullscreen.active img { 
+                display: block !important;
+            }
+
+            /* Pseudo-Fullscreen Fallback */
+            .pseudo-fullscreen {
+                position: fixed !important;
+                top: 0;
+                left: 0;
+                width: 100% !important;
+                height: 100% !important;
+                background: #000;
+                z-index: 9998;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Responsive Styles */
+            @media (max-width: 768px) {
+                .extend-icon, .shrink-icon {
+                    width: 40px;
+                    height: 40px;
+                    top: 15px;
+                    right: 15px;
+                    text-align: center;
+                    line-height: 30px;
+                }
+
+                .extend-icon i, .shrink-icon i {
+                    font-size: 24px;
+                }
+
+                .control-icons i,
+                .control-icons-fullscreen i {
+                    font-size: 24px; /* Increased font size for better touch accessibility */
+                    margin: 0 15px; /* Increased margin for easier touch targets */
+                }
+            }
+
+            .control-icons i,
+            .control-icons-fullscreen i {
+                font-size: 20px;
+                color: #fff;
+                opacity: 0.6;
+                cursor: pointer;
+                margin: 0 10px;
+                pointer-events: auto;
+                z-index: 100; /* Set high z-index for control icons */
+            }
+
+            /* Microscope Icon Styles */
+            #microscope-icon-<?php echo $this->get_id(); ?> {
+                margin: 0 10px;
+                cursor: pointer;
+            }
+            #magnifier-<?php echo $this->get_id(); ?> {
+                pointer-events: none; /* Allow clicks to pass through */
+            }
+        </style>
+        <script>
+        jQuery(document).ready(function($) {
+            // Variables
+            var progressColor = '<?php echo $progress_color; ?>';
+            var progressBackgroundColor = '<?php echo $progress_background_color; ?>';
+            var allImages = <?php echo $all_images_json; ?>;
+            var imageGroups = <?php echo $image_groups_json; ?>;
+            var deviceType = 'desktop';
+            var currentGroup = 'main';
+            var currentGroupIndex = null;
+            var currentImageIndex = 0;
+            var autoplaySpeed = <?php echo $autoplay_speed; ?>;
+            var resumeAutoplaySpeed = <?php echo $resume_autoplay_speed; ?>;
+            var cyclicVerticalImagesEnabled = <?php echo $cyclic_vertical_images ? 'true' : 'false'; ?>;
+            var dragHorizontalSpeed = <?php echo $drag_horizontal_speed; ?>;
+            var dragHorizontalUnit = '<?php echo $drag_horizontal_unit; ?>';
+            var dragVerticalSpeed = <?php echo $drag_vertical_speed; ?>;
+            var dragVerticalUnit = '<?php echo $drag_vertical_unit; ?>';
+            var mouseDragEnabled = <?php echo $mouse_drag ? 'true' : 'false'; ?>;
+            var touchDragEnabled = <?php echo $touch_drag ? 'true' : 'false'; ?>;
+            var dragReleaseSpeedFactor = 5;
+            var reverse = false;
+            var isPaused = false;
+            var widgetId = '<?php echo $this->get_id(); ?>';
+            var fullScreenEnabled = <?php echo $full_screen ? 'true' : 'false'; ?>;
+            var originalAutoplaySpeed = autoplaySpeed;
+            var isFullscreen = false;
+
+            // New Variables for Full Screen Image Width
+            var fullScreenImageWidthSize = '<?php echo esc_js( $full_screen_image_width_size ); ?>';
+            var fullScreenImageWidthUnit = '<?php echo esc_js( $full_screen_image_width_unit ); ?>';
+
+            // Microscope Mode Variables
+            var microscopeModeEnabled = <?php echo $microscope_mode ? 'true' : 'false'; ?>;
+            var microscopeBackground = '<?php echo $microscope_background ? $microscope_background : '#111111'; ?>';
+            var isMicroscopeMode = false;
+            var magnifierSize = 200;
+            var zoomLevel = 2;
+
+            // New Variables for Drag Direction Reversal
+            var reverseVerticalDragDirection = <?php echo $reverse_vertical_drag_direction ? 'true' : 'false'; ?>;
+            var reverseHorizontalDragDirection = <?php echo $reverse_horizontal_drag_direction ? 'true' : 'false'; ?>;
+
+            // New Flag to Track User Interaction
+            var userInteracted = false;
+
+            // Disable touch-based scrolling on the canvas
+            $('#sphere-image-viewer-<?php echo $this->get_id(); ?> canvas, #fullscreen-viewer-<?php echo $this->get_id(); ?> canvas').on('touchstart touchmove touchend touchcancel', function(e) {
+                e.preventDefault();
+            });
+
+            // Collect all original_src images from imageGroups
+            function getAllOriginalImages() {
+                var originalImages = [];
+                var groups = imageGroups[deviceType];
+                if (groups.main) {
+                    groups.main.forEach(function(img) {
+                        originalImages.push(img.original_src || img.src);
+                    });
+                }
+                if (groups.arrays) {
+                    Object.keys(groups.arrays).forEach(function(arrayIndex) {
+                        ['top', 'bottom'].forEach(function(groupType) {
+                            if (groups.arrays[arrayIndex][groupType]) {
+                                groups.arrays[arrayIndex][groupType].forEach(function(img) {
+                                    originalImages.push(img.original_src || img.src);
+                                });
+                            }
+                        });
+                    });
+                }
+                return [...new Set(originalImages)];
+            }
+
+            var allOriginalImages = getAllOriginalImages();
+
+            // Preload images with progress bar
+            function preloadImages(images, callback, isFullscreenPreload = false) {
+                var loadedImages = 0;
+                var preloaderId = isFullscreenPreload ? '#preloader-fullscreen-' + widgetId : '#preloader-' + widgetId;
+                var $preloader = $(preloaderId);
+                var $progressCircle = $preloader.find('.progress-circle');
+                var $progressValue = $preloader.find('.progress-value');
+                var totalImages = images.length;
+
+                if (totalImages === 0) {
+                    callback();
+                    return;
+                }
+
+                $.each(images, function(index, src) {
+                    $('<img/>').attr('src', src).on('load error', function() {
+                        loadedImages++;
+                        updateProgressBar();
+                        if (loadedImages === totalImages) {
+                            callback();
+                        }
+                    });
+                });
+
+                function updateProgressBar() {
+                    var progressPercent = Math.round((loadedImages / totalImages) * 100);
+                    var angle = progressPercent * 3.6; // 100% corresponds to 360 degrees
+
+                    $progressCircle.css('background', 'conic-gradient(' + progressColor + ' 0deg ' + angle + 'deg, ' + progressBackgroundColor + ' ' + angle + 'deg 360deg)');
+                    $progressValue.text(progressPercent + '%');
+                }
+            }
+
+            // Load all images into viewers
+            function loadAllImagesToViewer() {
+                var $canvasRegular = $('#canvas-' + widgetId);
+                var ctxRegular = $canvasRegular[0].getContext('2d');
+                var $canvasFullscreen = $('#canvas-' + widgetId + '-fullscreen');
+                var ctxFullscreen = $canvasFullscreen[0] ? $canvasFullscreen[0].getContext('2d') : null;
+                ctxRegular.clearRect(0, 0, $canvasRegular[0].width, $canvasRegular[0].height);
+                if (ctxFullscreen) {
+                    ctxFullscreen.clearRect(0, 0, $canvasFullscreen[0].width, $canvasFullscreen[0].height);
+                }
+                $('#vector-overlay-' + widgetId).addClass('active');
+                $('#vector-overlay-fullscreen-' + widgetId).addClass('active');
+            }
+
+            // Show current image on canvases
+            function showCurrentImage() {
+                var canvasRegular = document.getElementById('canvas-' + widgetId);
+                var ctxRegular = canvasRegular.getContext('2d');
+                var canvasFullscreen = document.getElementById('canvas-' + widgetId + '-fullscreen');
+                var ctxFullscreen = canvasFullscreen ? canvasFullscreen.getContext('2d') : null;
+
+                var imageSrcRegular, imageSrcFullscreen, originalImageSrc;
+
+                if (currentGroup === 'main') {
+                    imageSrcRegular = imageGroups[deviceType]['main'][currentImageIndex].src;
+                    originalImageSrc = imageGroups[deviceType]['main'][currentImageIndex].original_src || imageSrcRegular;
+                } else {
+                    imageSrcRegular = imageGroups[deviceType]['arrays'][currentGroupIndex][currentGroup][currentImageIndex].src;
+                    originalImageSrc = imageGroups[deviceType]['arrays'][currentGroupIndex][currentGroup][currentImageIndex].original_src || imageSrcRegular;
+                }
+
+                imageSrcFullscreen = originalImageSrc;
+
+                var imgRegular = new Image();
+                imgRegular.onload = function() {
+                    adjustCanvasSize($('#sphere-image-viewer-' + widgetId), imgRegular, canvasRegular, ctxRegular, false);
+                    drawImageCentered(ctxRegular, imgRegular, canvasRegular, false);
+                };
+                imgRegular.src = imageSrcRegular;
+
+                if (isFullscreen && ctxFullscreen) {
+                    var imgFullscreen = new Image();
+                    imgFullscreen.onload = function() {
+                        adjustCanvasSize($('#fullscreen-viewer-' + widgetId), imgFullscreen, canvasFullscreen, ctxFullscreen, true);
+                        drawImageCentered(ctxFullscreen, imgFullscreen, canvasFullscreen, true);
+                    };
+                    imgFullscreen.src = imageSrcFullscreen;
+                }
+
+                // Ensure currentImageIndex does not exceed the new group's image count
+                var currentGroupImages = getCurrentGroupImages();
+                if (currentImageIndex >= currentGroupImages.length) {
+                    currentImageIndex = currentGroupImages.length - 1;
+                    showCurrentImage();
+                }
+            }
+
+            // Adjust canvas size based on viewer height settings and screen resolution
+            function adjustCanvasSize($viewer, img, canvas, ctx, isFullscreenMode) {
+                var viewerHeightSize = $viewer.data('viewer-height-size') || '500'; // Default height if not set
+                var viewerHeightUnit = $viewer.data('viewer-height-unit') || 'px';
+
+                if (isFullscreenMode) {
+                    var desiredWidth = calculateFullScreenImageWidth();
+                    var desiredHeight = (img.height * desiredWidth) / img.width;
+
+                    // Set a minimum width and height in case of any issues with empty settings
+                    canvas.width = desiredWidth || window.innerWidth;
+                    canvas.height = desiredHeight || window.innerHeight;
+                } else {
+                    if (viewerHeightUnit === '%') {
+                        var percentage = parseFloat(viewerHeightSize);
+                        var calculatedHeight = img.height * (percentage / 100);
+                        $viewer.css('height', calculatedHeight + 'px');
+                    } else {
+                        $viewer.css('height', viewerHeightSize + viewerHeightUnit);
+                    }
+
+                    var width = $viewer.width() || window.innerWidth;
+                    var height = $viewer.height() || 500; // Default to 500px if height is not set
+
+                    if (canvas.width !== width || canvas.height !== height) {
+                        canvas.width = width;
+                        canvas.height = height;
+                    }
+
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            // Retrieve Full Screen Image Width Setting
+            function calculateFullScreenImageWidth() {
+                var size = fullScreenImageWidthSize;
+                var unit = fullScreenImageWidthUnit;
+                var desiredWidth;
+
+                if (!size || size <= 0) {
+                    // Default to 100% width of the screen if size is undefined or zero
+                    desiredWidth = window.innerWidth;
+                } else if (unit === 'em') {
+                    var fontSize = parseFloat($('body').css('font-size'));
+                    desiredWidth = size * fontSize;
+                } else if (unit === 'px') {
+                    desiredWidth = size;
+                } else if (unit === '%') {
+                    desiredWidth = (size / 100) * window.innerWidth;
+                }
+
+                // Return the calculated width or window width as fallback
+                return Math.min(desiredWidth || window.innerWidth, window.innerWidth);
+            }
+
+            // Draw image centered on canvas
+            function drawImageCentered(ctx, img, canvas, isFullscreenMode) {
+                var imgWidth = img.width;
+                var imgHeight = img.height;
+                var scale;
+                var x, y;
+
+                if (isFullscreenMode) {
+                    scale = Math.min(canvas.width / imgWidth, canvas.height / imgHeight);
+                    x = (canvas.width - imgWidth * scale) / 2;
+                    y = (canvas.height - imgHeight * scale) / 2;
+                } else {
+                    scale = Math.min(canvas.width / imgWidth, canvas.height / imgHeight);
+                    x = (canvas.width - imgWidth * scale) / 2;
+                    y = (canvas.height - imgHeight * scale) / 2;
+                }
+
+                ctx.drawImage(img, x, y, imgWidth * scale, imgHeight * scale);
+            }
+
+            // Preload regular viewer images
+            preloadImages(allImages[deviceType], function() {
+                $('#preloader-' + widgetId).fadeOut(function() {
+                    $('#sphere-image-viewer-' + widgetId).fadeIn(function() {
+                        $('#canvas-' + widgetId).addClass('visible').fadeIn();
+                        $('#sphere-image-viewer-' + widgetId + ' .control-icons').fadeIn();
+                        <?php if ($full_screen): ?>
+                        $('#sphere-image-viewer-' + widgetId + ' .extend-icon').fadeIn();
+                        <?php endif; ?>
+                        $('#vector-overlay-' + widgetId).fadeIn();
+                    });
+                });
+
+                loadAllImagesToViewer();
+                constructGroupSequence();
+                showCurrentImage();
+                startAutoplay();
+            });
+
+            var groupSequence = [];
+            var currentGroupSequenceIndex = 0;
+            var autoplayInterval;
+
+            function constructGroupSequence() {
+                var arrayIndices = Object.keys(imageGroups[deviceType]['arrays']).sort(function(a, b) { return a - b; });
+                var N = arrayIndices.length;
+                for (var i = N - 1; i >= 0; i--) {
+                    var arrayIndex = arrayIndices[i];
+                    if (imageGroups[deviceType]['arrays'][arrayIndex]['top'].length > 0) {
+                        groupSequence.push({ group: 'top', index: arrayIndex });
+                    }
+                }
+                groupSequence.push({ group: 'main', index: null });
+                for (var i = 0; i < N; i++) {
+                    var arrayIndex = arrayIndices[i];
+                    if (imageGroups[deviceType]['arrays'][arrayIndex]['bottom'].length > 0) {
+                        groupSequence.push({ group: 'bottom', index: arrayIndex });
+                    }
+                }
+                for (var i = N - 1; i >= 0; i--) {
+                    var arrayIndex = arrayIndices[i];
+                    if (imageGroups[deviceType]['arrays'][arrayIndex]['bottom'].length > 0) {
+                        groupSequence.push({ group: 'bottom', index: arrayIndex });
+                    }
+                }
+                groupSequence.push({ group: 'main', index: null });
+                for (var i = 0; i < N; i++) {
+                    var arrayIndex = arrayIndices[i];
+                    if (imageGroups[deviceType]['arrays'][arrayIndex]['top'].length > 0) {
+                        groupSequence.push({ group: 'top', index: arrayIndex });
+                    }
+                }
+                for (var i = 0; i < groupSequence.length; i++) {
+                    if (groupSequence[i].group === 'main' && groupSequence[i].index === null) {
+                        currentGroupSequenceIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            function startAutoplay() {
+                if (isPaused || isMicroscopeMode) return;
+                stopAutoplay();
+                
+                // Check if the user has interacted
+                if (userInteracted) {
+                    reverse = !reverse; // Toggle the direction
+                    userInteracted = false; // Reset the flag
+                }
+
+                autoplayInterval = setInterval(function() {
+                    reverse ? showPreviousImage() : showNextImage();
+                }, autoplaySpeed);
+            }
+
+            function stopAutoplay() {
+                clearInterval(autoplayInterval);
+                autoplayInterval = null;
+            }
+
+            var isDragging = false, startX = 0, startY = 0;
+
+            function convertToPixels(value, unit) {
+                var pixels = value;
+                if (unit === 'em') {
+                    pixels = value * parseFloat($('body').css('font-size'));
+                } else if (unit === '%') {
+                    pixels = value * $('#sphere-image-viewer-' + widgetId).width() / 100;
+                }
+                return pixels;
+            }
+
+            var dragHorizontalThreshold = convertToPixels(dragHorizontalSpeed, dragHorizontalUnit);
+            var dragVerticalThreshold = convertToPixels(dragVerticalSpeed, dragVerticalUnit);
+
+            // Combined event listeners for mouse and touch
+            $(document).on('mousedown touchstart', '#sphere-image-viewer-' + widgetId, function(e) {
+                hideVectorOverlay();
+                if (isMicroscopeMode) {
+                    if (!overlayRemoved) {
+                        fadeOutVectorOverlay($('#vector-overlay-' + widgetId));
+                        fadeOutVectorOverlay($('#vector-overlay-fullscreen-' + widgetId));
+                        overlayRemoved = true;
+                    }
+                    return;
+                }
+
+                if (!mouseDragEnabled && e.type === 'mousedown') return;
+                if (!touchDragEnabled && e.type === 'touchstart') return;
+
+                e.preventDefault();
+                isDragging = true;
+                var event = e.type === 'touchstart' ? e.originalEvent.touches[0] : e;
+                startX = event.pageX;
+                startY = event.pageY;
+                stopAutoplay();
+                $('#sphere-image-viewer-' + widgetId).addClass('dragging');
+
+                // Stop autoplay on any mouse or touch start
+                isPaused = true;
+                userInteracted = true; // User has interacted
+                // Update UI: hide pause icon and show play icon
+                $('#pause-icon-' + widgetId).hide();
+                $('#play-icon-' + widgetId).show();
+                $('#pause-icon-fullscreen-' + widgetId).hide();
+                $('#play-icon-fullscreen-' + widgetId).show();
+            }).on('mousemove touchmove', function(e) {
+                hideVectorOverlay();
+                if (isMicroscopeMode) {
+                    if ($('#magnifier-' + widgetId).length > 0) {
+                        var event = e.type === 'touchmove' ? e.originalEvent.touches[0] : e;
+                        var posX = event.pageX - $('#sphere-image-viewer-' + widgetId).offset().left;
+                        var posY = event.pageY - $('#sphere-image-viewer-' + widgetId).offset().top;
+                        moveMagnifier(posX, posY);
+                    }
+                    return;
+                }
+
+                if (isDragging) {
+                    var event = e.type === 'touchmove' ? e.originalEvent.touches[0] : e;
+                    var diffX = event.pageX - startX;
+                    var diffY = event.pageY - startY;
+
+                    if (Math.abs(diffX) >= dragHorizontalThreshold) {
+                        // Reversed Horizontal Dragging: showNextImage() when dragging right, showPreviousImage() when dragging left
+                        var directionX = diffX > 0 ? 'right' : 'left';
+                        if (reverseHorizontalDragDirection) {
+                            directionX = directionX === 'right' ? 'left' : 'right';
+                        }
+
+                        if (directionX === 'right') {
+                            showNextImage();
+                            reverse = true;
+                        } else {
+                            showPreviousImage();
+                            reverse = false;
+                        }
+
+                        userInteracted = true; // User has interacted
+
+                        startX = event.pageX;
+                    }
+
+                    if (Math.abs(diffY) >= dragVerticalThreshold) {
+                        // Reversed Vertical Dragging Direction
+                        var directionY = diffY < 0 ? 'up' : 'down';
+                        if (reverseVerticalDragDirection) {
+                            directionY = directionY === 'up' ? 'down' : 'up';
+                        }
+
+                        switchToNextGroup(directionY === 'up' ? 1 : -1); // Changed based on reversal
+                        userInteracted = true; // User has interacted
+
+                        startY = event.pageY;
+                    }
+                }
+            }).on('mouseup touchend', function(e) {
+                hideVectorOverlay();
+                if (isMicroscopeMode) {
+                    exitMicroscopeMode();
+                    return;
+                }
+                if (isDragging) {
+                    isDragging = false;
+                    // Prevent autoplay from resuming automatically after drag
+                    $('#sphere-image-viewer-' + widgetId).removeClass('dragging');
+                }
+            });
+
+            // Function to hide vector-overlay on any behavior
+            function hideVectorOverlay() {
+                $('#vector-overlay-' + widgetId).fadeOut(200).removeClass('active');
+                $('#vector-overlay-fullscreen-' + widgetId).fadeOut(200).removeClass('active');
+            }
+
+            function switchToNextGroup(direction) {
+                if (cyclicVerticalImagesEnabled) {
+                    var previousIndex = currentGroupSequenceIndex;
+                    currentGroupSequenceIndex = (currentGroupSequenceIndex + direction + groupSequence.length) % groupSequence.length;
+                    if (currentGroupSequenceIndex !== previousIndex) {
+                        var groupInfo = groupSequence[currentGroupSequenceIndex];
+                        currentGroup = groupInfo.group;
+                        currentGroupIndex = groupInfo.index;
+                        // Do not reset currentImageIndex
+                        showCurrentImage(); // Show the image after switching group
+                    }
+                } else {
+                    var previousGroup = currentGroup;
+                    var previousGroupIndex = currentGroupIndex;
+                    if (direction === 1) {
+                        if (currentGroup === 'top') {
+                            currentGroup = 'main';
+                            currentGroupIndex = null;
+                        } else if (currentGroup === 'main') {
+                            var nextGroup = getNextAvailableGroup('bottom', 0);
+                            if (nextGroup !== null) {
+                                currentGroup = 'bottom';
+                                currentGroupIndex = nextGroup;
+                            }
+                        }
+                    } else {
+                        if (currentGroup === 'bottom') {
+                            currentGroup = 'main';
+                            currentGroupIndex = null;
+                        } else if (currentGroup === 'main') {
+                            var nextGroup = getNextAvailableGroup('top', 0);
+                            if (nextGroup !== null) {
+                                currentGroup = 'top';
+                                currentGroupIndex = nextGroup;
+                            }
+                        }
+                    }
+
+                    if (currentGroup !== previousGroup || currentGroupIndex !== previousGroupIndex) {
+                        // Do not reset currentImageIndex
+                        showCurrentImage(); // Show the image after switching group
+                    }
+                }
+            }
+
+            function getNextAvailableGroup(groupType, startIndex) {
+                var arrayIndices = Object.keys(imageGroups[deviceType]['arrays']).sort(function(a, b) { return a - b; });
+                for (var i = startIndex; i < arrayIndices.length; i++) {
+                    var arrayIndex = arrayIndices[i];
+                    if (imageGroups[deviceType]['arrays'][arrayIndex][groupType].length > 0) {
+                        return arrayIndex;
+                    }
+                }
+                return null;
+            }
+
+            function showNextImage() {
+                currentImageIndex = (currentImageIndex + 1) % getCurrentGroupImages().length;
+                showCurrentImage();
+            }
+
+            function showPreviousImage() {
+                currentImageIndex = (currentImageIndex - 1 + getCurrentGroupImages().length) % getCurrentGroupImages().length;
+                showCurrentImage();
+            }
+
+            function getCurrentGroupImages() {
+                if (currentGroup === 'main') {
+                    return imageGroups[deviceType]['main'];
+                } else {
+                    return imageGroups[deviceType]['arrays'][currentGroupIndex][currentGroup];
+                }
+            }
+
+            function enterFullscreen() {
+                hideVectorOverlay();
+                $('#preloader-fullscreen-' + widgetId).fadeIn();
+                $('#fullscreen-viewer-' + widgetId).fadeIn();
+                $('body').css({ "height": "100%", "overflow": "hidden" });
+                isFullscreen = true;
+                $('#extend-icon-' + widgetId).hide();
+
+                preloadImages(allOriginalImages, function() {
+                    $('#preloader-fullscreen-' + widgetId).fadeOut(function() {
+                        $('#canvas-' + widgetId + '-fullscreen').addClass('visible').fadeIn();
+                        $('#fullscreen-viewer-' + widgetId + ' .control-icons-fullscreen').fadeIn();
+                        $('#fullscreen-viewer-' + widgetId + ' .vector-overlay-fullscreen').fadeIn();
+                        $('#shrink-icon-' + widgetId).show();
+                    });
+
+                    showCurrentImage();
+                    startAutoplay();
+                }, true);
+            }
+
+            function exitFullscreen() {
+                $('#fullscreen-viewer-' + widgetId).fadeOut();
+                $('body').css({ "height": "auto", "overflow": "auto" });
+                isFullscreen = false;
+                $('#extend-icon-' + widgetId).show();
+                $('#shrink-icon-' + widgetId).hide();
+                showCurrentImage();
+                stopAutoplay();
+                // startAutoplay(); // Removed to prevent autoplay from resuming automatically
+            }
+
+            function onFullscreenChange() {
+                var viewerElement = document.getElementById('sphere-image-viewer-' + widgetId);
+                if (document.fullscreenElement === viewerElement || document.webkitFullscreenElement === viewerElement || document.mozFullScreenElement === viewerElement || document.msFullscreenElement === viewerElement) {
+                    isFullscreen = true;
+                    $('#extend-icon-' + widgetId).hide();
+                    $('#shrink-icon-' + widgetId).show();
+                    showCurrentImage();
+                    startAutoplay();
+                } else {
+                    isFullscreen = false;
+                    $('#extend-icon-' + widgetId).show();
+                    $('#shrink-icon-' + widgetId).hide();
+                    showCurrentImage();
+                    stopAutoplay();
+                    // startAutoplay(); // Removed to prevent autoplay from resuming automatically
+                }
+            }
+
+            // Add event listeners for fullscreen changes
+            document.addEventListener('fullscreenchange', onFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+            document.addEventListener('mozfullscreenchange', onFullscreenChange);
+            document.addEventListener('MSFullscreenChange', onFullscreenChange);
+
+            if (fullScreenEnabled) {
+                $('#sphere-image-viewer-' + widgetId).on('click touchstart', '#extend-icon-' + widgetId, function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    enterFullscreen();
+                });
+            }
+
+            $('#fullscreen-viewer-' + widgetId).on('click touchstart', '#shrink-icon-' + widgetId, function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                exitFullscreen();
+            });
+
+            // Event delegation for control icons
+            $('body').on('click touchstart', '#pause-icon-' + widgetId + ', #pause-icon-fullscreen-' + widgetId, function(e) {
+                e.preventDefault();
+                pauseSlideshow();
+            }).on('click touchstart', '#play-icon-' + widgetId + ', #play-icon-fullscreen-' + widgetId, function(e) {
+                e.preventDefault();
+                playSlideshow();
+            }).on('click touchstart', '#prev-icon-' + widgetId + ', #prev-icon-fullscreen-' + widgetId, function(e) {
+                e.preventDefault();
+                handlePrevImage();
+            }).on('click touchstart', '#next-icon-' + widgetId + ', #next-icon-fullscreen-' + widgetId, function(e) {
+                e.preventDefault();
+                handleNextImage();
+            });
+
+            var overlayRemoved = false;
+
+            function fadeOutVectorOverlay($overlay) {
+                $overlay.fadeOut(500, function() {
+                    $(this).removeClass('active');
+                });
+            }
+
+            $('#sphere-image-viewer-' + widgetId).on('wheel', function(e) {
+                if (isMicroscopeMode) return;
+                hideVectorOverlay();
+                e.preventDefault();
+                var deltaY = e.originalEvent.deltaY;
+                deltaY < 0 ? showPreviousImage() : showNextImage();
+                reverse = deltaY > 0;
+                userInteracted = true; // User has interacted
+                handleResumeAutoplay();
+            });
+
+            var resumeAutoplayTimeout;
+            function handleResumeAutoplay() {
+                clearTimeout(resumeAutoplayTimeout);
+                // Set a timeout to resume autoplay after resumeAutoplaySpeed
+                resumeAutoplayTimeout = setTimeout(function() {
+                    playSlideshow();
+                }, resumeAutoplaySpeed);
+            }
+
+            $(document).on('keydown', function(e) {
+                if ((e.key === 'Escape' || e.keyCode === 27) && isFullscreen) {
+                    exitFullscreen();
+                }
+            });
+
+            if (microscopeModeEnabled) {
+                $('#sphere-image-viewer-' + widgetId).on('click touchstart', '#microscope-icon-' + widgetId, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    isMicroscopeMode ? exitMicroscopeMode() : enterMicroscopeMode(e);
+                });
+
+                function enterMicroscopeMode(e) {
+                    hideVectorOverlay();
+                    isMicroscopeMode = true;
+                    stopAutoplay();
+                    isPaused = true;
+                    userInteracted = true; // User has interacted
+                    $('#pause-icon-' + widgetId).hide();
+                    $('#play-icon-' + widgetId).show();
+                    $('#microscope-icon-' + widgetId).addClass('active');
+
+                    var event = e.type.includes('touch') ? e.originalEvent.touches[0] : e;
+                    var posX = event.pageX - $('#sphere-image-viewer-' + widgetId).offset().left;
+                    var posY = event.pageY - $('#sphere-image-viewer-' + widgetId).offset().top;
+
+                    createMagnifier();
+                    preloadHighResImage(function() {
+                        moveMagnifier(posX, posY);
+                    });
+                }
+
+                function exitMicroscopeMode() {
+                    isMicroscopeMode = false;
+                    isPaused = false;
+                    // Autoplay remains stopped; do not startAutoplay() automatically
+                    $('#play-icon-' + widgetId).hide();
+                    $('#pause-icon-' + widgetId).show();
+                    $('#microscope-icon-' + widgetId).removeClass('active');
+                    $('#magnifier-' + widgetId).remove();
+                }
+
+                function createMagnifier() {
+                    $('#magnifier-' + widgetId).remove();
+                    var $magnifier = $('<div>', {
+                        id: 'magnifier-' + widgetId,
+                        css: {
+                            position: 'absolute',
+                            border: '3px solid #fff',
+                            borderRadius: '50%',
+                            cursor: 'none',
+                            width: magnifierSize + 'px',
+                            height: magnifierSize + 'px',
+                            overflow: 'hidden',
+                            zIndex: 50,
+                            pointerEvents: 'none',
+                            display: 'none',
+                            background: microscopeBackground
+                        }
+                    });
+                    $('#sphere-image-viewer-' + widgetId).append($magnifier);
+                    $magnifier.show();
+                }
+
+                function moveMagnifier(x, y) {
+                    var $magnifier = $('#magnifier-' + widgetId);
+                    var $viewer = $('#sphere-image-viewer-' + widgetId);
+                    var magnifierOffset = magnifierSize / 2;
+                    $magnifier.css({ left: (x - magnifierOffset) + 'px', top: (y - magnifierOffset) + 'px' });
+                    var viewerWidth = $viewer.width();
+                    var viewerHeight = $viewer.height();
+                    var highResImageSrc = currentGroup === 'main' ? imageGroups[deviceType]['main'][currentImageIndex].original_src : imageGroups[deviceType]['arrays'][currentGroupIndex][currentGroup][currentImageIndex].original_src;
+
+                    if (!highResImageSrc) return;
+
+                    var bgX = (x * zoomLevel) - magnifierOffset;
+                    var bgY = (y * zoomLevel) - magnifierOffset;
+
+                    $magnifier.css({
+                        backgroundImage: 'url(' + highResImageSrc + ')',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundSize: (viewerWidth * zoomLevel) + 'px ' + (viewerHeight * zoomLevel) + 'px',
+                        backgroundPosition: '-' + bgX + 'px -' + bgY + 'px'
+                    });
+                }
+
+                function preloadHighResImage(callback) {
+                    var highResImageSrc = currentGroup === 'main' ? imageGroups[deviceType]['main'][currentImageIndex].original_src : imageGroups[deviceType]['arrays'][currentGroupIndex][currentGroup][currentImageIndex].original_src;
+
+                    if (!highResImageSrc) return;
+
+                    var img = new Image();
+                    img.onload = function() {
+                        if (typeof callback === 'function') {
+                            callback();
+                        }
+                    };
+                    img.src = highResImageSrc;
+                }
+            }
+
+            // Functions for handling slideshow controls
+            function pauseSlideshow() {
+                isPaused = true;
+                stopAutoplay();
+                $('#pause-icon-' + widgetId).hide();
+                $('#play-icon-' + widgetId).show();
+                $('#pause-icon-fullscreen-' + widgetId).hide();
+                $('#play-icon-fullscreen-' + widgetId).show();
+            }
+
+            function playSlideshow() {
+                if (userInteracted) {
+                    reverse = !reverse; // Toggle the direction
+                    userInteracted = false; // Reset the flag
+                }
+                isPaused = false;
+                startAutoplay();
+                $('#play-icon-' + widgetId).hide();
+                $('#pause-icon-' + widgetId).show();
+                $('#play-icon-fullscreen-' + widgetId).hide();
+                $('#pause-icon-fullscreen-' + widgetId).show();
+            }
+
+            function handlePrevImage() {
+                stopAutoplay();
+                showPreviousImage();
+                userInteracted = true; // User has interacted
+                // Autoplay remains stopped; do not resume automatically
+            }
+
+            function handleNextImage() {
+                stopAutoplay();
+                showNextImage();
+                userInteracted = true; // User has interacted
+                // Autoplay remains stopped; do not resume automatically
+            }
+
+            // Handle dynamic resizing when in fullscreen
+            $(window).on('resize', function() {
+                if (isFullscreen) {
+                    var canvasFullscreen = document.getElementById('canvas-' + widgetId + '-fullscreen');
+                    if (canvasFullscreen) {
+                        var img = new Image();
+                        img.src = imageGroups[deviceType]['main'][currentImageIndex].original_src || imageGroups[deviceType]['main'][currentImageIndex].src;
+                        img.onload = function() {
+                            var originalWidth = img.width;
+                            var originalHeight = img.height;
+
+                            var desiredWidth = calculateFullScreenImageWidth();
+                            var desiredHeight = (originalHeight * desiredWidth) / originalWidth;
+
+                            var viewportWidth = window.innerWidth;
+                            var viewportHeight = window.innerHeight;
+
+
+                            // Check if desired dimensions exceed viewport
+                            var widthScale = viewportWidth / desiredWidth;
+                            var heightScale = viewportHeight / desiredHeight;
+
+                            if (desiredWidth > viewportWidth || desiredHeight > viewportHeight) {
+                                if (widthScale < heightScale) {
+                                    desiredWidth = viewportWidth;
+                                    desiredHeight = (originalHeight * desiredWidth) / originalWidth;
+                                } else {
+                                    desiredHeight = viewportHeight;
+                                    desiredWidth = (originalWidth * desiredHeight) / originalWidth;
+                                }
+                            }
+
+                            canvasFullscreen.width = desiredWidth;
+                            canvasFullscreen.height = desiredHeight;
+                            showCurrentImage();
+                        };
+                    }
+                } else {
+                    var $canvasRegular = $('#canvas-' + widgetId);
+                    var canvasRegular = $canvasRegular[0];
+                    if (canvasRegular) {
+                        var viewer = $('#sphere-image-viewer-' + widgetId);
+                        adjustCanvasSize(viewer, new Image(), canvasRegular, canvasRegular.getContext('2d'), false);
+                        showCurrentImage();
+                    }
+                }
+            });
+
+        });
+        </script>
+
+    <?php
+    	}
+    }
+?>

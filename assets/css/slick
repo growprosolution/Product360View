@@ -1,0 +1,397 @@
+/* Slider */
+.slick-slider
+{
+    position: relative;
+
+    display: block;
+    box-sizing: border-box;
+
+    -webkit-user-select: none;
+       -moz-user-select: none;
+        -ms-user-select: none;
+            user-select: none;
+
+    -webkit-touch-callout: none;
+    -khtml-user-select: none;
+    -ms-touch-action: pan-y;
+        touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.slick-list
+{
+    position: relative;
+
+    display: block;
+    overflow: hidden;
+
+    margin: 0;
+    padding: 0;
+}
+.slick-list:focus
+{
+    outline: none;
+}
+.slick-list.dragging
+{
+    cursor: pointer;
+    cursor: hand;
+}
+
+.slick-slider .slick-track,
+.slick-slider .slick-list
+{
+    -webkit-transform: translate3d(0, 0, 0);
+       -moz-transform: translate3d(0, 0, 0);
+        -ms-transform: translate3d(0, 0, 0);
+         -o-transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0);
+}
+
+.slick-track
+{
+    position: relative;
+    top: 0;
+    left: 0;
+
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.slick-track:before,
+.slick-track:after
+{
+    display: table;
+
+    content: '';
+}
+.slick-track:after
+{
+    clear: both;
+}
+.slick-loading .slick-track
+{
+    visibility: hidden;
+}
+
+.slick-slide
+{
+    display: none;
+    float: left;
+
+    height: 100%;
+    min-height: 1px;
+}
+[dir='rtl'] .slick-slide
+{
+    float: right;
+}
+.slick-slide img
+{
+    display: block;
+}
+.slick-slide.slick-loading img
+{
+    display: none;
+}
+.slick-slide.dragging img
+{
+    pointer-events: none;
+}
+.slick-initialized .slick-slide
+{
+    display: block;
+}
+.slick-loading .slick-slide
+{
+    visibility: hidden;
+}
+.slick-vertical .slick-slide
+{
+    display: block;
+
+    height: auto;
+
+    border: 1px solid transparent;
+}
+.slick-arrow.slick-hidden {
+    display: none;
+}
+.sphere-image-viewer canvas,
+.fullscreen-viewer canvas {
+    touch-action: none;
+}
+
+.sphere-image-viewer .preloader,
+.fullscreen-viewer .preloader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.0);
+}
+
+.progress-circle {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.progress-circle::before {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+}
+
+.progress-value {
+    position: absolute;
+    font-size: 30px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+}
+
+.sphere-image-viewer {
+    display: none;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: transparent;
+}
+
+.sphere-image-viewer .preloader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    background: rgba(255, 255, 255, 0.0);
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fullscreen-viewer .preloader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    background: rgba(255, 255, 255, 0.0);
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.viewer-canvas,
+.viewer-canvas-fullscreen {
+    display: block;
+    visibility: hidden;
+    background-color: transparent;
+}
+
+.fullscreen-viewer,
+.pseudo-fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sphere-image-viewer.dragging {
+    cursor: grabbing;
+    cursor: -webkit-grabbing;
+}
+
+.sphere-image-viewer {
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.sphere-image-viewer .visible {
+    visibility: visible;
+}
+
+.control-icons,
+.control-icons-fullscreen {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 5px 10px;
+    border-radius: 30px;
+}
+
+.control-icons-fullscreen {
+    background: unset;
+}
+
+.control-icons i,
+.control-icons-fullscreen i {
+    font-size: 20px;
+    color: #fff;
+    opacity: 0.6;
+    cursor: pointer;
+    margin: 0 10px;
+    pointer-events: auto;
+    z-index: 100;
+}
+
+.control-icons-fullscreen i {
+    font-size: 30px;
+}
+
+.control-icons i:hover,
+.control-icons-fullscreen i:hover {
+    opacity: 0.8;
+}
+
+.pseudo-fullscreen .control-icons {
+    background-color: inherit;
+}
+
+.pseudo-fullscreen .control-icons i {
+    font-size: 30px;
+    line-height: inherit;
+}
+
+.extend-icon,
+.shrink-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 8px;
+    border-radius: 4px;
+    transition: opacity 0.3s ease;
+    line-height: 14px;
+    opacity: 0.6;
+    pointer-events: auto;
+}
+
+.extend-icon:hover,
+.shrink-icon:hover {
+    opacity: 0.8;
+}
+
+.extend-icon i,
+.shrink-icon i {
+    font-size: 20px;
+    color: #fff;
+    opacity: 0.6;
+    line-height: 20px;
+}
+
+.fullscreen {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    background: #000;
+    z-index: 9998;
+}
+
+.fullscreen .extend-icon {
+    display: none;
+}
+
+.fullscreen .shrink-icon {
+    display: block !important;
+}
+
+.vector-overlay,
+.vector-overlay-fullscreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+    z-index: 98;
+    pointer-events: none;
+    width: 80px;
+    padding: 10px;
+}
+
+.vector-overlay img,
+.vector-overlay-fullscreen img {
+    width: 100px;
+    height: auto;
+}
+
+.vector-overlay.active,
+.vector-overlay-fullscreen.active {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.vector-overlay.active img,
+.vector-overlay-fullscreen.active img {
+    display: block !important;
+}
+
+.pseudo-fullscreen {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    background: #000;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .extend-icon,
+    .shrink-icon {
+        width: 40px;
+        height: 40px;
+        top: 15px;
+        right: 15px;
+        text-align: center;
+        line-height: 30px;
+    }
+
+    .extend-icon i,
+    .shrink-icon i {
+        font-size: 24px;
+    }
+
+    .control-icons i,
+    .control-icons-fullscreen i {
+        font-size: 24px;
+        margin: 0 15px;
+    }
+}
+
+.magnifier {
+    pointer-events: none;
+}
